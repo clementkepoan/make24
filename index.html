@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 for two</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--felt:light-dark(#0f5a3c,#0a3626);--felt2:light-dark(#0c4a31,#072a1d);--ink:#f3f7f4;--card:#fffdf8;--cink:#16181c;--red:#d42b3a;--p1:#ff7a5c;--p2:#5ab4ff;--gold:#ffd35a;--panel:light-dark(rgba(0,0,0,.22),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--felt2);min-height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--felt2) 75%) no-repeat;background-size:100% 100vh;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+h1{font-size:40px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h1 b{color:var(--gold)}
+.modes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.modes span{opacity:.8}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 14px;background:rgba(255,255,255,.12)}
+button:hover{background:rgba(255,255,255,.2)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button[aria-pressed=true]{background:var(--gold);color:#1b1b1b;font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+#net{font-size:13px;opacity:.85;flex-basis:100%;text-align:end}
+.table{margin:22px 0 10px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:clamp(8px,2.5vw,22px);width:100%;justify-content:center}
+.card{aspect-ratio:5/7;background:var(--card);color:var(--cink);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.08);position:relative;display:grid;place-items:center;animation:deal .4s ease both}
+.card.r{color:var(--red)}
+.card .big{font-size:clamp(40px,10vw,76px);font-weight:800;line-height:1}
+.card .c{position:absolute;font-weight:700;font-size:clamp(13px,3vw,20px);line-height:1;text-align:center}
+.card .c.tl{top:8px;left:9px}.card .c.br{bottom:8px;right:9px;transform:rotate(180deg)}
+.card .pip{position:absolute;bottom:18%;font-size:clamp(16px,4vw,28px)}
+@keyframes deal{from{transform:translateY(-30px) rotate(-6deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card,.shake{animation:none!important}}
+#banner{min-height:56px;text-align:center;font-size:20px;font-weight:700;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center}
+#banner .ex{font-weight:500;background:rgba(0,0,0,.25);padding:4px 12px;border-radius:10px;overflow-wrap:anywhere}
+#banner button{background:var(--gold);color:#1b1b1b;font-weight:700}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.pl{background:var(--panel);border-radius:18px;padding:16px;border-top:5px solid var(--c);display:flex;flex-direction:column;gap:10px}
+.pl.p0{--c:var(--p1)}.pl.p1{--c:var(--p2)}
+.top{display:flex;align-items:center;gap:10px}
+.top input{flex:1;background:transparent;border:0;border-bottom:2px solid rgba(255,255,255,.2);color:inherit;font:700 18px Rubik,sans-serif;padding:4px 0;border-radius:0}
+.score{font-size:40px;font-weight:800;color:var(--c);line-height:1;min-width:1.5ch;text-align:end}
+.tag{font-size:13px;opacity:.8;min-height:20px}
+.expr{display:flex;gap:8px}
+.expr input{flex:1;font:600 22px Rubik,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit}
+.live{font-size:14px;min-height:22px;opacity:.9}
+.live.ok{color:var(--gold);font-weight:700;opacity:1}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pad button{font-size:20px;font-weight:700}
+.pad .n{background:var(--card);color:var(--cink)}
+.pad .n.used{opacity:.3}
+.pad .go{background:var(--c);color:#111;grid-column:span 2}
+.pass{font-size:14px}
+.pl.off .pad,.pl.off .expr,.pl.off .passrow{display:none}
+.wait{display:none;font-size:15px;opacity:.85;padding:10px 0}
+.pl.off .wait{display:block}
+.passrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rules{margin-top:22px;font-size:14px;opacity:.85;max-width:70ch}
+.rules summary{cursor:pointer;font-weight:700}
+.joinf{display:flex;gap:6px}.joinf input{width:6.5em;font:600 16px Rubik,sans-serif;text-transform:uppercase;padding:0 10px;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit}
+#net button{min-height:36px;margin-inline-start:8px;background:var(--gold);color:#1b1b1b;font-weight:700}
+.tgt{display:flex;align-items:center;gap:6px;font-size:14px}
+</style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <h1>Make <b>24</b></h1>
+  <div class="modes" role="group" aria-label="How you are playing">
+    <button id="m-local">One device</button>
+    <button id="host">Create online game</button>
+    <form id="joinf" class="joinf"><input id="code" placeholder="Code" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Game code"><button>Join</button></form>
+  </div>
+  <div id="net"><span id="nettxt">One device: both players share this screen.</span> <button id="copy" hidden>Copy invite link</button></div>
+</header>
+
+<section class="table" aria-label="Table">
+  <div class="hand" id="hand"></div>
+  <div id="banner" aria-live="polite"></div>
+</section>
+
+<section class="players" id="players"></section>
+
+<details class="rules">
+  <summary>How to play</summary>
+  <p>Four cards are dealt from a deck of aces through tens (ace = 1). Every hand has at least one answer. Use each card exactly once with + − × ÷ and brackets to make 24. The first correct answer wins the hand. Stuck? If both players press “Stuck”, the answer is shown and nobody scores. Type with your keyboard (use * and /, or x) or tap the keypad, then press Enter.</p>
+  <p>To play online: one of you presses “Create online game” and sends the invite link (or the 5-letter code) to the other. The creator is Player 1, the one who joins is Player 2. No accounts needed.</p>
+  <div class="tgt">First to <button id="tg">10</button> points wins the match (tap to change).</div>
+</details>
+</main>
+
+<script>
+{
+const SUITS=[['♠',0],['♥',1],['♦',1],['♣',0]];
+const RANKS=['A','2','3','4','5','6','7','8','9','10'];
+const val=r=>r==='A'?1:+r;
+const me=Math.random().toString(36).slice(2,10);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let seat=-1,peer=null,conn=null,code='',oppT=0,netErr='';
+let drafts=['',''];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- fractions & solver ---------- */
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const fr=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return[n/g,d/g]};
+const add=(a,b)=>fr(a[0]*b[1]+b[0]*a[1],a[1]*b[1]);
+const sub=(a,b)=>fr(a[0]*b[1]-b[0]*a[1],a[1]*b[1]);
+const mul=(a,b)=>fr(a[0]*b[0],a[1]*b[1]);
+const dvd=(a,b)=>b[0]===0?null:fr(a[0]*b[1],a[1]*b[0]);
+const show=f=>f[1]===1?String(f[0]):f[0]+'/'+f[1];
+function solve(items){
+  if(items.length===1)return items[0].v[0]===24&&items[0].v[1]===1?items[0].e:null;
+  for(let i=0;i<items.length;i++)for(let j=0;j<items.length;j++){
+    if(i===j)continue;
+    const a=items[i],b=items[j],rest=items.filter((_,k)=>k!==i&&k!==j);
+    const opts=[];
+    if(i<j){opts.push([add(a.v,b.v),a.e+' + '+b.e],[mul(a.v,b.v),a.e+' × '+b.e])}
+    opts.push([sub(a.v,b.v),a.e+' − '+b.e]);
+    const q=dvd(a.v,b.v);if(q)opts.push([q,a.e+' ÷ '+b.e]);
+    for(const[v,e]of opts){const r=solve([...rest,{v,e:rest.length?'('+e+')':e}]);if(r)return r}
+  }
+  return null;
+}
+function deal(){
+  for(;;){
+    const deck=[];SUITS.forEach((s,si)=>RANKS.forEach(r=>deck.push({r,s:si})));
+    const h=[];for(let i=0;i<4;i++)h.push(deck.splice(Math.floor(Math.random()*deck.length),1)[0]);
+    if(solve(h.map(c=>({v:fr(val(c.r)),e:c.r==='A'?'1':c.r}))))return h;
+  }
+}
+
+/* ---------- expression parser ---------- */
+function tokenize(s){
+  const t=[];const src=s.replace(/[×xX]/g,'*').replace(/÷/g,'/').replace(/[−–]/g,'-');
+  let i=0;
+  while(i<src.length){
+    const c=src[i];
+    if(/\s/.test(c)){i++;continue}
+    if(/\d/.test(c)){let j=i;while(j<src.length&&/\d/.test(src[j]))j++;t.push({n:+src.slice(i,j)});i=j;continue}
+    if(c==='A'||c==='a'){t.push({n:1});i++;continue}
+    if('+-*/()'.includes(c)){t.push({o:c});i++;continue}
+    throw 'Unknown symbol “'+c+'”';
+  }
+  return t;
+}
+function evaluate(s){
+  const t=tokenize(s);let p=0;const used=[];
+  if(!t.length)throw 'Type an expression';
+  const peek=()=>t[p];
+  function factor(){
+    const k=t[p++];
+    if(!k)throw 'Unfinished expression';
+    if(k.n!=null){used.push(k.n);return fr(k.n)}
+    if(k.o==='('){const v=expr();if(!t[p]||t[p].o!==')')throw 'Missing )';p++;return v}
+    throw 'Unexpected “'+k.o+'”';
+  }
+  function term(){let v=factor();while(peek()&&(peek().o==='*'||peek().o==='/')){const o=t[p++].o;const r=factor();v=o==='*'?mul(v,r):dvd(v,r);if(!v)throw 'Cannot divide by zero'}return v}
+  function expr(){let v=term();while(peek()&&(peek().o==='+'||peek().o==='-')){const o=t[p++].o;const r=term();v=o==='+'?add(v,r):sub(v,r)}return v}
+  const v=expr();
+  if(p<t.length)throw 'Unexpected “'+(t[p].o||t[p].n)+'”';
+  return{v,used};
+}
+function check(s,cards){
+  const{v,used}=evaluate(s);
+  const need=cards.map(c=>val(c.r)).sort((a,b)=>a-b);
+  const got=[...used].sort((a,b)=>a-b);
+  const same=need.length===got.length&&need.every((x,i)=>x===got[i]);
+  return{v,same,is24:v[0]===24&&v[1]===1,ok:same&&v[0]===24&&v[1]===1};
+}
+
+/* ---------- shared state ---------- */
+function fresh(prev){
+  return{seq:(prev?prev.seq:0)+1,w:me,cards:deal(),scores:prev&&!prev.over?prev.scores.slice():[0,0],names:prev?prev.names.slice():['Player 1','Player 2'],phase:'play',win:null,pass:[false,false],sol:null,hand:(prev?prev.hand:0)+1,target:prev?prev.target:10,over:false};
+}
+let S=fresh(null);S.seq=0;
+function commit(fn){
+  const n=JSON.parse(JSON.stringify(S));fn(n);n.seq=S.seq+1;n.w=me;S=n;
+  publish();render();
+}
+function better(a,b){return a.seq>b.seq||(a.seq===b.seq&&a.w>b.w)}
+function valid(g){return g&&typeof g==='object'&&Number.isInteger(g.seq)&&Array.isArray(g.cards)&&g.cards.length===4&&g.cards.every(c=>c&&RANKS.includes(c.r)&&SUITS[c.s])&&Array.isArray(g.scores)&&Array.isArray(g.names)&&Array.isArray(g.pass)}
+function send(m){if(conn&&conn.open){try{conn.send(m)}catch(e){}}}
+function publish(){send({g:S})}
+
+/* ---------- UI ---------- */
+const handEl=document.getElementById('hand'),banner=document.getElementById('banner'),playersEl=document.getElementById('players'),net=document.getElementById('net');
+let lastHandKey='';
+function renderHand(){
+  const key=S.hand+':'+S.cards.map(c=>c.r+c.s).join(',');
+  if(key===lastHandKey)return;lastHandKey=key;drafts=['',''];
+  handEl.innerHTML=S.cards.map((c,i)=>{const[s,red]=SUITS[c.s];return`<div class="card${red?' r':''}" style="animation-delay:${i*70}ms" aria-label="${c.r} of ${s}"><span class="c tl">${c.r}<br>${s}</span><span class="big">${c.r}</span><span class="c br">${c.r}<br>${s}</span></div>`}).join('');
+  document.querySelectorAll('.expr input').forEach(i=>{i.value='';});
+}
+function buildPlayers(){
+  playersEl.innerHTML=[0,1].map(i=>`
+  <div class="pl p${i}" id="pl${i}">
+    <div class="top"><input id="nm${i}" maxlength="20" aria-label="Player ${i+1} name"><div class="score" id="sc${i}">0</div></div>
+    <div class="tag" id="tg${i}"></div>
+    <div class="wait" id="wt${i}"></div>
+    <form class="expr" id="f${i}"><input id="ex${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. (8 − 4) × 6" aria-label="Player ${i+1} expression"></form>
+    <div class="live" id="lv${i}"></div>
+    <div class="pad" id="pad${i}">
+      <span style="display:contents" id="nums${i}"></span>
+      ${['+','−','×','÷','(',')'].map(o=>`<button type="button" data-k="${o}">${o}</button>`).join('')}
+      <button type="button" data-k="del" aria-label="Delete">⌫</button>
+      <button type="button" data-k="clr">Clear</button>
+      <button type="button" class="go" data-k="go">Submit</button>
+    </div>
+    <div class="passrow"><button type="button" class="pass" id="ps${i}">Stuck</button><span class="tag" id="pt${i}"></span></div>
+  </div>`).join('');
+  [0,1].forEach(i=>{
+    const ex=document.getElementById('ex'+i);
+    ex.addEventListener('input',()=>{drafts[i]=ex.value;live(i);typing(i)});
+    document.getElementById('f'+i).addEventListener('submit',e=>{e.preventDefault();submit(i)});
+    document.getElementById('pad'+i).addEventListener('click',e=>{
+      const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+      if(k==='go')return submit(i);
+      if(k==='del')ex.value=ex.value.replace(/\s*\S\s*$/,'');
+      else if(k==='clr')ex.value='';
+      else if(k.startsWith('n'))ex.value=(ex.value+' '+k.slice(1)+' ').replace(/\s+/g,' ');
+      else ex.value=(ex.value+' '+k+' ').replace(/\s+/g,' ');
+      drafts[i]=ex.value;live(i);typing(i);
+    });
+    const nm=document.getElementById('nm'+i);
+    nm.addEventListener('change',()=>{const v=nm.value.trim().slice(0,20)||('Player '+(i+1));commit(n=>{n.names[i]=v})});
+    document.getElementById('ps'+i).addEventListener('click',()=>{
+      if(S.phase!=='play')return;
+      commit(n=>{n.pass[i]=!n.pass[i];if(n.pass[0]&&n.pass[1]){n.phase='done';n.sol=solve(n.cards.map(c=>({v:fr(val(c.r)),e:c.r==='A'?'1':c.r})))}});
+    });
+  });
+}
+function live(i){
+  const lv=document.getElementById('lv'+i),s=drafts[i];
+  lv.className='live';
+  if(!s.trim()){lv.textContent='';}
+  else{try{const r=check(s,S.cards);lv.textContent=r.ok?'= 24 ✓ press Enter':('= '+show(r.v)+(r.same?'':' · use each card once'));if(r.ok)lv.className='live ok'}catch(e){lv.textContent=typeof e==='string'?e:'Cannot read that'}}
+  // dim used number keys
+  let used=[];try{used=tokenize(s).filter(t=>t.n!=null).map(t=>t.n)}catch(e){}
+  const left=[...used];
+  document.querySelectorAll('#nums'+i+' button').forEach(b=>{const n=+b.dataset.v;const k=left.indexOf(n);if(k>=0){left.splice(k,1);b.classList.add('used')}else b.classList.remove('used')});
+}
+function submit(i){
+  if(S.phase!=='play')return;
+  const s=drafts[i],lv=document.getElementById('lv'+i);
+  let r;try{r=check(s,S.cards)}catch(e){r=null;lv.textContent=typeof e==='string'?e:'Cannot read that'}
+  if(!r||!r.ok){const el=document.getElementById('f'+i);el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');if(r)lv.textContent=!r.same?'Use each of the four cards exactly once':'That makes '+show(r.v)+', not 24';return}
+  const clean=s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−').replace(/\s+/g,' ').trim();
+  commit(n=>{n.scores[i]++;n.phase='done';n.win={seat:i,expr:clean};if(n.scores[i]>=n.target)n.over=true});
+}
+let typT=0;
+function typing(i){if(seat<0)return;const now=Date.now();if(now-typT<400)return;typT=now;send({t:1})}
+
+function render(){
+  renderHand();
+  const nm=x=>S.names[x]||('Player '+(x+1));
+  [0,1].forEach(i=>{
+    const pl=document.getElementById('pl'+i);
+    const mine=seat<0||seat===i;
+    pl.classList.toggle('off',!mine);
+    const nmEl=document.getElementById('nm'+i);
+    if(document.activeElement!==nmEl)nmEl.value=nm(i);
+    nmEl.disabled=!mine;
+    document.getElementById('sc'+i).textContent=S.scores[i]||0;
+    document.getElementById('nums'+i).innerHTML=S.cards.map(c=>`<button type="button" class="n" data-k="n${val(c.r)}" data-v="${val(c.r)}">${c.r==='A'?'A':c.r}</button>`).join('');
+    const ex=document.getElementById('ex'+i);
+    if(ex.value!==drafts[i])ex.value=drafts[i];
+    ex.disabled=S.phase!=='play';
+    document.querySelectorAll('#pad'+i+' button').forEach(b=>b.disabled=S.phase!=='play');
+    const ps=document.getElementById('ps'+i);ps.disabled=S.phase!=='play';ps.setAttribute('aria-pressed',S.pass[i]?'true':'false');
+    document.getElementById('pt'+i).textContent=S.phase==='play'?(S.pass[i]&&!S.pass[1-i]?'Waiting for '+nm(1-i)+' to give up too':(!S.pass[i]&&S.pass[1-i]?nm(1-i)+' is stuck':'')):'';
+    live(i);
+    let tag='';
+    if(seat>=0){
+      if(i===seat)tag='You';
+      else{
+        if(!(conn&&conn.open))tag='Not here yet';
+        else tag=Date.now()-oppT<2500&&S.phase==='play'?'Typing…':'Online';
+      }
+    }
+    document.getElementById('tg'+i).textContent=tag;
+    document.getElementById('wt'+i).textContent=S.phase==='play'?'Working on it…':'';
+  });
+  // banner
+  let h='';
+  if(S.phase==='play')h=`<span>Hand ${S.hand} · make 24</span>`;
+  else if(S.win){
+    h=`<span style="color:var(--${S.win.seat?'p2':'p1'})">${esc(nm(S.win.seat))} got it!</span><span class="ex">${esc(S.win.expr)} = 24</span>`;
+    if(S.over)h+=`<span>🏆 ${esc(nm(S.win.seat))} wins the match ${S.scores[S.win.seat]}–${S.scores[1-S.win.seat]}</span><button id="next">New match</button>`;
+    else h+=`<button id="next">Next hand</button>`;
+  }else h=`<span>Nobody found it. One answer:</span><span class="ex">${esc(S.sol||'')} = 24</span><button id="next">Next hand</button>`;
+  banner.innerHTML=h;
+  const nx=document.getElementById('next');if(nx)nx.addEventListener('click',()=>{const prev=S;S=fresh(prev);S.seq=prev.seq+1;publish();render()});
+  // mode buttons
+  document.getElementById('m-local').setAttribute('aria-pressed',String(seat<0&&!peer));
+  document.getElementById('tg').textContent=S.target;
+  const nt=document.getElementById('nettxt'),cp=document.getElementById('copy');
+  cp.hidden=true;
+  if(netErr)nt.textContent=netErr;
+  else if(!peer)nt.textContent='One device: both players share this screen.';
+  else if(conn&&conn.open)nt.textContent='Connected · game '+code+' · you are Player '+(seat+1);
+  else if(seat===0&&code){nt.textContent='Game code '+code+' · waiting for Player 2 to join.';cp.hidden=false}
+  else nt.textContent='Connecting…';
+}
+const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PREFIX='make24-tbg-';
+function leave(){if(peer){try{peer.destroy()}catch(e){}}peer=null;conn=null;seat=-1;code='';netErr=''}
+function wire(c){
+  conn=c;
+  c.on('open',()=>{netErr='';publish();render()});
+  c.on('data',d=>{
+    if(!d||typeof d!=='object')return;
+    if(valid(d.g)&&better(d.g,S)){S=JSON.parse(JSON.stringify(d.g));render()}
+    if(d.t){oppT=Date.now();render()}
+  });
+  c.on('close',()=>{if(conn===c){conn=null;netErr='The other player left. Keep this page open for them to rejoin, or start again.';render()}});
+  c.on('error',()=>{});
+}
+function noLib(){netErr='Could not load the online library. Check your internet and reload.';render();return !window.Peer}
+function host(want){
+  if(!window.Peer&&noLib())return;
+  leave();
+  code=want||Array.from({length:5},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join('');
+  seat=0;peer=new Peer(PREFIX+code);
+  history.replaceState(null,'','#'+code);
+  peer.on('open',()=>render());
+  peer.on('connection',c=>{if(conn&&conn.open){c.on('open',()=>c.close());return}wire(c)});
+  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
+  peer.on('error',e=>{if(e.type==='unavailable-id'&&!want){host();return}netErr='Online error: '+(e.type||'unknown')+'. Try creating a new game.';render()});
+  render();
+}
+function join(c){
+  if(!window.Peer&&noLib())return;
+  leave();code=c;seat=1;peer=new Peer();
+  peer.on('open',()=>wire(peer.connect(PREFIX+code,{reliable:true})));
+  peer.on('error',e=>{
+    if(e.type==='peer-unavailable'){
+      // nobody is hosting this code: if this was my own link after a reload, host it again
+      if(location.hash.slice(1)===code&&sessionStorage.getItem('g24.hosted')===code){host(code);return}
+      netErr='No game found with code '+code+'. Check the code, or create a new game.';
+    }else netErr='Online error: '+(e.type||'unknown')+'.';
+    render();
+  });
+  render();
+}
+document.getElementById('m-local').addEventListener('click',()=>{leave();history.replaceState(null,'',location.pathname);render()});
+document.getElementById('host').addEventListener('click',()=>{host();try{sessionStorage.setItem('g24.hosted',code)}catch(e){}});
+document.getElementById('joinf').addEventListener('submit',e=>{e.preventDefault();const c=document.getElementById('code').value.trim().toUpperCase();if(/^[A-Z0-9]{5}$/.test(c))join(c);else{netErr='Codes are 5 letters or numbers.';render()}});
+document.getElementById('copy').addEventListener('click',async()=>{const url=location.origin+location.pathname+'#'+code;try{await navigator.clipboard.writeText(url);document.getElementById('copy').textContent='Copied!'}catch(e){document.getElementById('nettxt').textContent='Send this link: '+url}setTimeout(()=>{document.getElementById('copy').textContent='Copy invite link'},2000)});
+document.getElementById('tg').addEventListener('click',()=>{const opts=[5,10,15,20];const t=opts[(opts.indexOf(S.target)+1)%opts.length];commit(n=>{n.target=t})});
+
+buildPlayers();render();
+setInterval(()=>{if(conn)render()},1500);
+const h=location.hash.slice(1).toUpperCase();
+if(/^[A-Z0-9]{5}$/.test(h))join(h);
+}
+</script>
+</body>
+</html>
